@@ -1,6 +1,6 @@
 -- Run AFTER creating your user in Authentication > Users. Replace the email.
 insert into public.admin_users (user_id)
-select id from auth.users where lower(email) = lower('YOUR-OWNER-EMAIL@example.com')
+select id from auth.users where lower(email) = lower('firomohammed41@gmail.com')
 on conflict do nothing;
 
 -- Must return exactly one row (your email):
