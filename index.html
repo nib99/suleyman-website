@@ -16,6 +16,14 @@
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
   <title>SUSE/SULEYMAN | SULEIMAN ILIYAS</title>
   <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SUSE">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <style>
     :root{--navy:#091827;--navy2:#102b3c;--cyan:#66ded4;--cream:#f6f5ef;--ink:#162b38;--muted:#61727b;--line:#dbe4e4;--shadow:0 22px 65px rgba(10,35,50,.1)}
@@ -416,6 +424,14 @@
    </div>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <button id="pwaInstallButton" type="button" aria-label="Install SUSE app"
+    style="display:none;position:fixed;right:16px;bottom:16px;z-index:250;border:0;border-radius:999px;
+    padding:13px 18px;background:#66ded4;color:#091827;font:700 14px 'DM Sans',sans-serif;
+    box-shadow:0 8px 28px #06172555">
+    Install SUSE app
+  </button>
+
   <script>
   (() => {
     "use strict";
@@ -770,5 +786,40 @@
     }
   })();
   </script>
+ 
+  <script>
+  (() => {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(reg => console.info('SUSE PWA service worker registered:', reg.scope))
+        .catch(err => console.warn('SUSE PWA service worker registration failed:', err));
+    });
+
+    let installPrompt = null;
+    const installButton = document.getElementById('pwaInstallButton');
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      if (installButton) installButton.style.display = 'block';
+    });
+    if (installButton) {
+      installButton.addEventListener('click', async () => {
+        if (!installPrompt) {
+          alert('To install: open Chrome menu (⋮), then choose “Install app” or “Add to Home screen”.');
+          return;
+        }
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.style.display = 'none';
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      if (installButton) installButton.style.display = 'none';
+    });
+  })();
+  </script>
+
  </body>
 </html>
